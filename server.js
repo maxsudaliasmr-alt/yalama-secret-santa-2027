@@ -119,5 +119,10 @@ app.post("/api/admin/draw", adminOnly, (req,res) => {
  tx();
  res.json({ok:true,count:people.length});
 });
-
+app.post("/api/admin/reset-draw", adminOnly, (req, res) => {
+  db.prepare("UPDATE participants SET recipient_id = NULL").run();
+  setSetting("draw", "0");
+  setSetting("registrationOpen", "1");
+  res.json({ ok: true });
+});
 app.listen(PORT, () => console.log(`Secret Santa listening on ${PORT}`));
