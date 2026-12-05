@@ -35,7 +35,7 @@ const hash = token => crypto.createHash("sha256").update(token).digest("hex");
 const makeToken = () => crypto.randomBytes(24).toString("base64url");
 const adminOnly = (req,res,next) => {
  const p = req.headers["x-admin-password"] || "";
- if (!crypto.timingSafeEqual(Buffer.from(p.padEnd(128).slice(0,128)), Buffer.from(ADMIN_PASSWORD.padEnd(128).slice(0,128)))) {
+ if (!crypto.timingSafeEqual(Buffer.from(hash(p), "hex"), Buffer.from(hash(ADMIN_PASSWORD), "hex"))) {
    return res.status(401).json({error:"Admin giriş məlumatı yanlışdır."});
  }
  next();
@@ -47,7 +47,8 @@ app.get("/api/status", (req,res) => res.json({drawn: setting("drawn")==="1", reg
 
 app.post("/api/admin/login", (req,res) => {
  const p = String(req.body.password || "");
- const a = Buffer.from(p.padEnd(128).slice(0,128)), b = Buffer.from(ADMIN_PASSWORD.padEnd(128).slice(0,128));
+
+ const a = Buffer.from(hash(p), "hex"), b = Buffer.from(hash(ADMIN_PASSWORD), "hex");
  if (!crypto.timingSafeEqual(a,b)) return res.status(401).json({error:"Şifrə yanlışdır."});
  res.json({ok:true});
 });
